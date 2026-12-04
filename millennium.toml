@@ -1,7 +1,7 @@
 [plugin]
-id = "ne.ixni.usefulachievementsets"
+id = "ne.ixni.uas"
 name = "Useful Achievement Sets"
-version = "1.0.0"
+version = "0.9.0"
 author = "ixalsera"
 description = "A Millennium plugin to provide actual, useful achievement sets for Steam games, according to SteamHunters"
 
