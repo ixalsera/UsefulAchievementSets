@@ -16,6 +16,12 @@ The following features are still in development:
 - **Advanced Filtering**: Use specific filter masks to find exactly what you're looking (or not looking!) for.
 - **Customization**: Don't like the rarity background? Want to hide some info? Want to show more? Just change your settings and bam!
 
+## Usage
+
+Build the plugin (see below) or download the latest release from Releases, then copy/move `ne.ixni.uas.star` (Starlight plugin file) in to your Millennium plugins folder. Alternatively, if you aren't sure where that folder is, you can install a plugin from Millennium > Plugins > Browse Local Files and select the `.star` package that way.
+
+Once installed, you will need to activate the plugin from Millennium > Plugins, which will trigger a reload/restart.
+
 ## Contributing
 
 Contributions are welcome, whether in the form of Pull Requests, suggestions, or reporting issues.
@@ -47,3 +53,7 @@ bun run dev:build
 That's it! Millennium & starlight (plugin compiler) will automatically set up your plugin! You can enable it in Millennium Settings.
 
 ***Note**: Millennium has a bug currently that prevents RPC calls from working properly on restart when using `bun run dev`. Use `dev:build` in the meantime to get it to start Steam after building and catch `SIGINT`/`SIGTERM` to properly shut it down afterwards. YMMV.
+
+## License
+
+Useful Achievement Sets is licensed under the MIT licence.
