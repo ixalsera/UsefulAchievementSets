@@ -83,6 +83,16 @@ function sortAchievements(
   return achievements;
 }
 
+function determineGroupName(group: IGroup, groupBy: GroupOptions): string {
+  if (groupBy === GroupOptions.DlcUpdate && group.dlcAppName && group.name) {
+    return `${group.dlcAppName} (${group.name})`;
+  }
+  if (groupBy === GroupOptions.Dlc) {
+    return group.dlcAppName;
+  }
+  return group.dlcAppName ?? group.name;
+}
+
 async function loadAchievementData(appId: number, groupBy: string) {
   const [details, groups, info, achievements] = await Promise.all([
     fetchAchievementDetails(appId),
@@ -146,7 +156,7 @@ export function useAchievementData(appid: number) {
 
     if (groups) {
       groupSets = groups.map((group, index): AchievementSet => {
-        const name = group.dlcAppName ?? group.name;
+        const name = determineGroupName(group, groupBy);
         const appId = group.dlcAppId ?? appInfo.appId;
         const isDlc = Boolean(group.dlcAppId);
         let cheevs: Achievement[] = [];
@@ -214,7 +224,17 @@ export function useAchievementData(appid: number) {
       ...appInfo,
       achievementSets: [baseSet, ...groupSets],
     };
-  }, [achievementData, groups, achievements, appInfo, sortBy, reverseSort, hideAchieved, filter]);
+  }, [
+    achievementData,
+    groups,
+    groupBy,
+    achievements,
+    appInfo,
+    sortBy,
+    reverseSort,
+    hideAchieved,
+    filter,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
