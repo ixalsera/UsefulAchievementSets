@@ -2,8 +2,8 @@ import { AppAchievement } from "millennium";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Achievement, AchievementDetails, AchievementSet } from "../interfaces/Achievements";
-import { AppDetails, AppAchievements } from "../interfaces/Apps";
-import { IGroup } from "../interfaces/Groups";
+import { AppAchievements, AppDetails } from "../interfaces/Apps";
+import { GroupOptions, IGroup } from "../interfaces/Groups";
 import {
   fetchAchievementDetails,
   fetchAppInfo,
@@ -83,10 +83,10 @@ function sortAchievements(
   return achievements;
 }
 
-async function loadAchievementData(appId: number) {
+async function loadAchievementData(appId: number, groupBy: string) {
   const [details, groups, info, achievements] = await Promise.all([
     fetchAchievementDetails(appId),
-    fetchGroups(appId),
+    fetchGroups(appId, groupBy),
     fetchAppInfo(appId),
     fetchUserAchievements(appId),
   ]);
@@ -103,6 +103,7 @@ export function useAchievementData(appid: number) {
   const [reverseSort, setReverseSort] = useState<boolean>(false);
   const [hideAchieved, setHideAchieved] = useState<boolean>(false);
   const [filter, setFilter] = useState<string>("");
+  const [groupBy, setGroupBy] = useState<GroupOptions>(GroupOptions.DlcUpdate);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>();
@@ -216,7 +217,7 @@ export function useAchievementData(appid: number) {
   useEffect(() => {
     let cancelled = false;
 
-    loadAchievementData(appid)
+    loadAchievementData(appid, groupBy)
       .then((data) => {
         if (cancelled) return;
         setAchievementData(data.details);
@@ -234,7 +235,7 @@ export function useAchievementData(appid: number) {
     return () => {
       cancelled = true;
     };
-  }, [appid, reloadKey]);
+  }, [appid, groupBy, reloadKey]);
 
   return {
     achievementData,
@@ -253,5 +254,7 @@ export function useAchievementData(appid: number) {
     filter,
     setFilter,
     refetch,
+    groupBy,
+    setGroupBy,
   };
 }

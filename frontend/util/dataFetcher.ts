@@ -18,15 +18,15 @@ export async function fetchAchievementDetails(appId: number) {
   return fetchedData as unknown as AchievementDetails[];
 }
 
-export async function fetchGroups(appId: number) {
-  const cacheKey = determineCacheKey(CacheType.Groups, appId);
+export async function fetchGroups(appId: number, groupBy: string) {
+  const cacheKey = determineCacheKey(CacheType.Groups, appId, groupBy);
   const cachedData: IGroups = fetchCachedData(cacheKey);
   if (cachedData !== null) {
     console.log(`Cached data found for ${cacheKey}!`);
     return cachedData;
   }
   console.log(`No cached data found for ${cacheKey}; fetching...`);
-  const fetchedData = await backend.getAchievementGroups(appId);
+  const fetchedData = await backend.getAchievementGroups(appId, groupBy);
   storeData(cacheKey, fetchedData);
   return fetchedData as unknown as IGroups;
 }
