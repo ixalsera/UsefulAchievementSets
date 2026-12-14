@@ -12,7 +12,7 @@ interface SetHeaderProps {
 
 export function SetHeader({ achSet }: SetHeaderProps) {
   const { isCollapsed, toggle } = useCollapse();
-  const collapsed = isCollapsed(achSet.name);
+  const collapsed = isCollapsed(achSet.key);
   const [capsuleImage, setCapsuleImage] = useState<string>();
 
   useEffect(() => {
@@ -61,7 +61,7 @@ export function SetHeader({ achSet }: SetHeaderProps) {
             transition: "transform 150ms ease",
             transform: collapsed ? "rotate(90deg)" : undefined,
           }}
-          onClick={() => toggle(achSet.name)}
+          onClick={() => toggle(achSet.key)}
         >
           <SteamIcons.Chevron width="2rem" height="2rem" />
         </span>

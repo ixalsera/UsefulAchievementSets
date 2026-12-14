@@ -29,7 +29,7 @@ export function UsableAchievementSetsView({ appid }: SteamHuntersViewProps) {
     setGroupBy,
   } = useAchievementData(appid);
 
-  const setKeys = useMemo(() => app?.achievementSets.map((s) => s.name) ?? [], [app]);
+  const setKeys = useMemo(() => app?.achievementSets.map((s) => s.key) ?? [], [app]);
 
   const clearCacheAndRefetch = () => {
     clearCacheForAppId(appid);

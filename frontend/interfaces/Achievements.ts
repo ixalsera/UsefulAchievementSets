@@ -23,6 +23,7 @@ export interface AchievementDetails {
 export interface Achievement extends AchievementDetails, AppAchievement {}
 
 export interface AchievementSet {
+  key: string;
   name: string;
   appId: number;
   isDlc: boolean;

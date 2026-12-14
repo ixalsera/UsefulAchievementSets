@@ -9,7 +9,7 @@ interface AchievementSetProps {
 
 export function AchievementSet({ set }: AchievementSetProps) {
   const { isCollapsed } = useCollapse();
-  const collapsed = isCollapsed(set.name);
+  const collapsed = isCollapsed(set.key);
   const hideSet = !set.achievements.length;
 
   return (

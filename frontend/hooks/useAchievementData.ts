@@ -127,6 +127,7 @@ export function useAchievementData(appid: number) {
     if (!achievementData || !achievements || !appInfo) return null;
 
     let baseSet: AchievementSet = {
+      key: `base:${appInfo.appId}`,
       name: appInfo.name,
       appId: appInfo.appId,
       isDlc: false,
@@ -144,7 +145,7 @@ export function useAchievementData(appid: number) {
     const ungrouped = new Set(achievementsById.keys());
 
     if (groups) {
-      groupSets = groups.map((group): AchievementSet => {
+      groupSets = groups.map((group, index): AchievementSet => {
         const name = group.dlcAppName ?? group.name;
         const appId = group.dlcAppId ?? appInfo.appId;
         const isDlc = Boolean(group.dlcAppId);
@@ -172,6 +173,7 @@ export function useAchievementData(appid: number) {
           );
 
         return {
+          key: `group:${index}:${appId}:${group.name}`,
           name,
           appId,
           isDlc,
