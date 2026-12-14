@@ -39,7 +39,7 @@ export function clearCachedData(cacheKey: string): void {
 }
 
 export function determineCacheKey(type: CacheType, appId: number, ...args: string[]) {
-  let key = `sh_${type}_${appId}`;
+  let key = `uas_${type}_${appId}`;
   for (const arg of args) {
     key += `_${arg}`;
   }
