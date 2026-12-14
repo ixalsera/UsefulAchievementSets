@@ -12,9 +12,10 @@ end
 
 ---@ffi
 ---@param appId number
+---@param groupBy string
 ---@return table
-function getAchievementGroups(appId)
-    return Request(string.format("https://steamhunters.com/api/GetAchievementGroups/v1?appid=%s", appId))
+function getAchievementGroups(appId, groupBy)
+    return Request(string.format("https://steamhunters.com/api/GetAchievementGroups/v1?appid=%s&groupBy=%s", appId, groupBy))
 end
 
 ---@ffi

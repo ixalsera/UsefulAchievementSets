@@ -12,7 +12,7 @@ export function AchievementSets({ sets }: AchievementSetsProps) {
       style={{ display: "flex", flexDirection: "column", gap: "1rem" }}
     >
       {sets.map((set) => (
-        <AchievementSet key={set.name} set={set} />
+        <AchievementSet key={set.key} set={set} />
       ))}
     </div>
   );

@@ -1,3 +1,9 @@
+export enum GroupOptions {
+  Game = "game",
+  DlcUpdate = "dlcandupdate",
+  Dlc = "dlc",
+}
+
 export interface IGroup {
   name: string;
   dlcAppId: number;

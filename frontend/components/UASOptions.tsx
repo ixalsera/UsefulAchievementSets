@@ -1,6 +1,7 @@
 import { DialogButtonSecondary } from "millennium";
 
 import { useCollapse } from "../context/CollapseContext";
+import { GroupOptions } from "../interfaces/Groups";
 import { SteamIcons } from "../util/icons";
 import { SortOptions } from "../util/sortable";
 import { Select } from "./ui/Select";
@@ -15,6 +16,8 @@ interface SortAndFilterProps {
   filter: string;
   onFilterChange: (val: string) => void;
   clearCache: any;
+  groupBy: GroupOptions;
+  onGroupBySelected: (value: GroupOptions) => void;
 }
 
 export function UASOptions({
@@ -27,6 +30,8 @@ export function UASOptions({
   filter,
   onFilterChange,
   clearCache,
+  groupBy,
+  onGroupBySelected,
 }: SortAndFilterProps) {
   const { allCollapsed, setAll } = useCollapse();
 
@@ -39,6 +44,12 @@ export function UASOptions({
     { data: SortOptions.RaritySteam, label: "Rarity (Steam)" },
   ];
 
+  const groupingOptions = [
+    { data: GroupOptions.Game, label: "Game" },
+    { data: GroupOptions.DlcUpdate, label: "DLC & Update" },
+    { data: GroupOptions.Dlc, label: "DLC" },
+  ];
+
   return (
     <div style={{ display: "flex", flexDirection: "row", gap: "0.5rem", alignItems: "center" }}>
       <div
@@ -46,22 +57,41 @@ export function UASOptions({
         style={{
           display: "flex",
           flexDirection: "row",
-          gap: "0.5rem",
+          gap: "1rem",
           alignItems: "center",
           justifyContent: "flex-start",
           flex: "1 1 0",
         }}
       >
-        <Select options={sortingOptions} value={sortBy} onChange={onSortSelected} />
-        <div
-          style={{
-            display: "inline-flex",
-            cursor: "pointer",
-            transition: "transform 150ms ease",
-            transform: sortOrder ? "rotate(180deg)" : undefined,
-          }}
-        >
-          <SteamIcons.SortDescending width="1em" height="1em" onClick={onToggleSortOrder} />
+        <div className="uasSort">
+          <span style={{ fontWeight: "bold", marginLeft: "0.5rem" }}>Sort By</span>
+          <div
+            className="uasSortWidgets"
+            style={{
+              display: "flex",
+              flexDirection: "row",
+              gap: "0.5rem",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              flex: "1 1 0",
+            }}
+          >
+            <Select options={sortingOptions} value={sortBy} onChange={onSortSelected} />
+            <div
+              style={{
+                display: "inline-flex",
+                cursor: "pointer",
+                transition: "transform 150ms ease",
+                transform: sortOrder ? "rotate(180deg)" : undefined,
+              }}
+            >
+              <SteamIcons.SortDescending width="1em" height="1em" onClick={onToggleSortOrder} />
+            </div>
+          </div>
+        </div>
+        <div className="uasGroup">
+          <span style={{ fontWeight: "bold", marginLeft: "0.5rem" }}>Group By</span>
+          <Select options={groupingOptions} value={groupBy} onChange={onGroupBySelected} />
         </div>
       </div>
       <div

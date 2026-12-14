@@ -2,14 +2,16 @@ import { AppAchievement } from "millennium";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { Achievement, AchievementDetails, AchievementSet } from "../interfaces/Achievements";
-import { AppDetails, AppAchievements } from "../interfaces/Apps";
-import { IGroup } from "../interfaces/Groups";
+import { AppAchievements, AppDetails } from "../interfaces/Apps";
+import { GroupOptions, IGroup } from "../interfaces/Groups";
+import { AppSettings } from "../interfaces/Settings";
 import {
   fetchAchievementDetails,
   fetchAppInfo,
   fetchGroups,
   fetchUserAchievements,
 } from "../util/dataFetcher";
+import { fetchSettingsForApp, storeSettingsForApp } from "../util/settings";
 import {
   sortByDefault,
   sortByName,
@@ -83,10 +85,20 @@ function sortAchievements(
   return achievements;
 }
 
-async function loadAchievementData(appId: number) {
+function determineGroupName(group: IGroup, groupBy: GroupOptions): string {
+  if (groupBy === GroupOptions.DlcUpdate && group.dlcAppName && group.name) {
+    return `${group.dlcAppName} (${group.name})`;
+  }
+  if (groupBy === GroupOptions.Dlc) {
+    return group.dlcAppName;
+  }
+  return group.dlcAppName ?? group.name;
+}
+
+async function loadAchievementData(appId: number, groupBy: string) {
   const [details, groups, info, achievements] = await Promise.all([
     fetchAchievementDetails(appId),
-    fetchGroups(appId),
+    fetchGroups(appId, groupBy),
     fetchAppInfo(appId),
     fetchUserAchievements(appId),
   ]);
@@ -99,10 +111,13 @@ export function useAchievementData(appid: number) {
   const [groups, setGroups] = useState<Array<IGroup> | null>(null);
   const [appInfo, setAppInfo] = useState<AppDetails | null>(null);
   const [achievements, setAchievements] = useState<Array<AppAchievement>>();
-  const [sortBy, setSortBy] = useState<SortOptions>(SortOptions.Default);
-  const [reverseSort, setReverseSort] = useState<boolean>(false);
-  const [hideAchieved, setHideAchieved] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<SortOptions>(fetchSettingsForApp(appid).sortBy);
+  const [reverseSort, setReverseSort] = useState<boolean>(fetchSettingsForApp(appid).reverseSort);
+  const [hideAchieved, setHideAchieved] = useState<boolean>(
+    fetchSettingsForApp(appid).hideAchieved,
+  );
   const [filter, setFilter] = useState<string>("");
+  const [groupBy, setGroupBy] = useState<GroupOptions>(fetchSettingsForApp(appid).groupBy);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>();
@@ -126,6 +141,7 @@ export function useAchievementData(appid: number) {
     if (!achievementData || !achievements || !appInfo) return null;
 
     let baseSet: AchievementSet = {
+      key: `base:${appInfo.appId}`,
       name: appInfo.name,
       appId: appInfo.appId,
       isDlc: false,
@@ -143,8 +159,8 @@ export function useAchievementData(appid: number) {
     const ungrouped = new Set(achievementsById.keys());
 
     if (groups) {
-      groupSets = groups.map((group): AchievementSet => {
-        const name = group.dlcAppName ?? group.name;
+      groupSets = groups.map((group, index): AchievementSet => {
+        const name = determineGroupName(group, groupBy);
         const appId = group.dlcAppId ?? appInfo.appId;
         const isDlc = Boolean(group.dlcAppId);
         let cheevs: Achievement[] = [];
@@ -171,6 +187,7 @@ export function useAchievementData(appid: number) {
           );
 
         return {
+          key: `group:${index}:${appId}:${group.name}`,
           name,
           appId,
           isDlc,
@@ -211,12 +228,22 @@ export function useAchievementData(appid: number) {
       ...appInfo,
       achievementSets: [baseSet, ...groupSets],
     };
-  }, [achievementData, groups, achievements, appInfo, sortBy, reverseSort, hideAchieved, filter]);
+  }, [
+    achievementData,
+    groups,
+    groupBy,
+    achievements,
+    appInfo,
+    sortBy,
+    reverseSort,
+    hideAchieved,
+    filter,
+  ]);
 
   useEffect(() => {
     let cancelled = false;
 
-    loadAchievementData(appid)
+    loadAchievementData(appid, groupBy)
       .then((data) => {
         if (cancelled) return;
         setAchievementData(data.details);
@@ -234,7 +261,17 @@ export function useAchievementData(appid: number) {
     return () => {
       cancelled = true;
     };
-  }, [appid, reloadKey]);
+  }, [appid, groupBy, reloadKey]);
+
+  useEffect(() => {
+    const appSettings: AppSettings = {
+      groupBy,
+      hideAchieved,
+      reverseSort,
+      sortBy,
+    };
+    storeSettingsForApp(appid, appSettings);
+  }, [appid, groupBy, hideAchieved, reverseSort, sortBy]);
 
   return {
     achievementData,
@@ -253,5 +290,7 @@ export function useAchievementData(appid: number) {
     filter,
     setFilter,
     refetch,
+    groupBy,
+    setGroupBy,
   };
 }
