@@ -4,12 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Achievement, AchievementDetails, AchievementSet } from "../interfaces/Achievements";
 import { AppAchievements, AppDetails } from "../interfaces/Apps";
 import { GroupOptions, IGroup } from "../interfaces/Groups";
+import { AppSettings } from "../interfaces/Settings";
 import {
   fetchAchievementDetails,
   fetchAppInfo,
   fetchGroups,
   fetchUserAchievements,
 } from "../util/dataFetcher";
+import { fetchSettingsForApp, storeSettingsForApp } from "../util/settings";
 import {
   sortByDefault,
   sortByName,
@@ -109,11 +111,13 @@ export function useAchievementData(appid: number) {
   const [groups, setGroups] = useState<Array<IGroup> | null>(null);
   const [appInfo, setAppInfo] = useState<AppDetails | null>(null);
   const [achievements, setAchievements] = useState<Array<AppAchievement>>();
-  const [sortBy, setSortBy] = useState<SortOptions>(SortOptions.Default);
-  const [reverseSort, setReverseSort] = useState<boolean>(false);
-  const [hideAchieved, setHideAchieved] = useState<boolean>(false);
+  const [sortBy, setSortBy] = useState<SortOptions>(fetchSettingsForApp(appid).sortBy);
+  const [reverseSort, setReverseSort] = useState<boolean>(fetchSettingsForApp(appid).reverseSort);
+  const [hideAchieved, setHideAchieved] = useState<boolean>(
+    fetchSettingsForApp(appid).hideAchieved,
+  );
   const [filter, setFilter] = useState<string>("");
-  const [groupBy, setGroupBy] = useState<GroupOptions>(GroupOptions.DlcUpdate);
+  const [groupBy, setGroupBy] = useState<GroupOptions>(fetchSettingsForApp(appid).groupBy);
 
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string>();
@@ -258,6 +262,16 @@ export function useAchievementData(appid: number) {
       cancelled = true;
     };
   }, [appid, groupBy, reloadKey]);
+
+  useEffect(() => {
+    const appSettings: AppSettings = {
+      groupBy,
+      hideAchieved,
+      reverseSort,
+      sortBy,
+    };
+    storeSettingsForApp(appid, appSettings);
+  }, [appid, groupBy, hideAchieved, reverseSort, sortBy]);
 
   return {
     achievementData,
