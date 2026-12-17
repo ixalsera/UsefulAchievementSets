@@ -21,20 +21,22 @@ local function on_frontend_loaded()
     -- once the frontend is loaded, we can make calls with it.
 end
 
+-- IMPORTANT: Millennium only applies `transforms` *inside the region matched by `find`*,
+-- and reports the patch as "matched" even when a transform changes nothing. So
+-- `find` must cover everything `match` needs; we use the same pattern for both.
+--
+-- Captures: \1 prefix, \2 appid, \3 overlayPinned, \4 jsx runtime, \5 call body.
+local ACHIEVEMENTS_VIEW =
+[=[(\{appid:([\w$]+),[^{}]*?overlayPinned:([\w$]+)=[^,{}]+[,}].*?)\(0,([\w$]+)\.jsxs\)\(([\w$.]+,\{direction:.column.,[^\[\]]*?children:\[\(0,[\w$]+\.jsx\)\([^\[\]]*?setTypeFilter:[^\[\]]*?compareTo:[\w$]+\}\)\]\}\))]=]
+
 local function get_patches()
     return {
-        -- Achievements view: wrap the Valve block (toolbar + pinned list + AchievementsTable)
-        -- in our tab component. `find` spans from the view's props destructure so the
-        -- transform can capture `appid` and `overlayPinned`. Minified identifiers may
-        -- contain `$`, hence `[\w$]+`.
         {
-            file = [[sp\.js]],
-            find =
-            [[const\{appid:[\w$]+,targetsteamid:[\w$]+,asPanel:[\w$]+=!1,overlayPinned:[\w$]+=!1,.*?\(0,[\w$]+\.jsx\)\([\w$]+,\{typeFilter:[\w$]+,compareTo:[\w$]+\}\)\]\}\)]],
+            file = [=[(?:sp|chunk~[0-9a-f]+)\.js]=],
+            find = ACHIEVEMENTS_VIEW,
             transforms = {
                 {
-                    match =
-                    [[(const\{appid:([\w$]+),targetsteamid:[\w$]+,asPanel:[\w$]+=!1,overlayPinned:([\w$]+)=!1,.*?)\(0,([\w$]+)\.jsxs\)\(([\w$]+\.s,\{direction:"column",gap:"5",children:\[\(0,[\w$]+\.jsx\)\([\w$]+\.az,\{className:[\w$]+\?[\w$]+\.OverlayHidden:void 0,children:\(0,[\w$]+\.jsx\)\([\w$]+,\{typeFilter:[\w$]+,setTypeFilter:[\w$]+\}\)\}\),\(0,[\w$]+\.jsx\)\([\w$]+,\{compareTo:[\w$]+\}\),\(0,[\w$]+\.jsx\)\([\w$]+,\{typeFilter:[\w$]+,compareTo:[\w$]+\}\)\]\}\))]],
+                    match = ACHIEVEMENTS_VIEW,
                     replace =
                     [[\1(0,\4.jsx)(#{{self}}?.UASAchievementView?.Tabs||(p=>p.children),{appid:\2,overlayPinned:\3,children:(0,\4.jsxs)(\5})]],
                 }
